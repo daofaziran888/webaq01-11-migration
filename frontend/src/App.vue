@@ -7,6 +7,9 @@
           {{ item.label }}
         </RouterLink>
       </nav>
+      <a class="nav-item atlas-nav-link" href="/desk.html" data-testid="sidebar-atlas-entry">
+        现场路线图册（版本化剖面）
+      </a>
     </aside>
     <main class="app-main">
       <header class="app-head">

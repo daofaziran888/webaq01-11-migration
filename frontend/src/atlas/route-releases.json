@@ -1,0 +1,34 @@
+{
+  "routeId": "beiling-ridge-trail",
+  "title": "北岭步道 · 三段观察路线",
+  "unit": "米",
+  "currentVersion": "beiling-atlas-v2",
+  "releases": [
+    {
+      "version": "beiling-atlas-v1",
+      "sequence": 1,
+      "releasedAt": "2026-11-15",
+      "title": "北岭步道三段观察路线（初版）",
+      "changeNote": "初版剖面：山脊段终点 351 米。",
+      "ridgeEnd": 351,
+      "segments": [
+        { "name": "北坡", "start": 116, "finish": 238 },
+        { "name": "山脊", "start": 238, "finish": 351 },
+        { "name": "东谷", "start": 351, "finish": 127 }
+      ]
+    },
+    {
+      "version": "beiling-atlas-v2",
+      "sequence": 2,
+      "releasedAt": "2026-12-09",
+      "title": "北岭步道三段观察路线（山脊段测量更新）",
+      "changeNote": "发布更新：山脊段终点由 351 米修正为 355 米；其余剖面段沿用同版快照，三段不混版。",
+      "ridgeEnd": 355,
+      "segments": [
+        { "name": "北坡", "start": 116, "finish": 238 },
+        { "name": "山脊", "start": 238, "finish": 355 },
+        { "name": "东谷", "start": 351, "finish": 127 }
+      ]
+    }
+  ]
+}

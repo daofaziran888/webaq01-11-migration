@@ -6,7 +6,7 @@
         <p class="page-desc">{{ meta.desc }}</p>
       </div>
       <div class="page-actions">
-        <button class="btn primary" data-testid="open-create" type="button" @click="openCreate">
+        <button class="btn primary" data-testid="open-create" type="button" @click="openCreate()">
           登记{{ meta.entity }}
         </button>
         <button class="btn" data-testid="export" type="button" @click="exportRows">
@@ -23,6 +23,42 @@
         </button>
       </div>
     </header>
+
+    <div
+      v-if="moduleKey === 'patrol' && atlasBasisContext"
+      class="atlas-basis-banner"
+      data-testid="atlas-basis-banner"
+      :data-basis-id="atlasBasisContext.basisId"
+      :data-version="atlasBasisContext.version"
+      :data-ridge-end="atlasBasisContext.ridgeEnd"
+    >
+      <div class="atlas-basis-banner-head">
+        <strong>图册查看依据已带入本次巡查登记</strong>
+        <span class="atlas-basis-version" data-testid="atlas-basis-version">{{ atlasBasisContext.versionLabel }}</span>
+      </div>
+      <p class="atlas-basis-segments" data-testid="atlas-basis-segments">
+        {{ atlasBasisContext.segments.map((s) => `${s.name}：${s.start} 至 ${s.finish} 米`).join('；') }}
+      </p>
+      <p class="atlas-basis-meta">
+        依据编号 <code data-testid="atlas-basis-id">{{ atlasBasisContext.basisId }}</code>
+        ｜查看时间 {{ formatBasisTime(atlasBasisContext.viewedAt) }}
+        <template v-if="atlasBasisContext.registration">
+          ｜已回写巡查记录 #{{ atlasBasisContext.registration.patrolId }}（{{ atlasBasisContext.registration.registrationNo || '未填登记编号' }}）
+        </template>
+        <template v-else>｜提交登记后，该版本快照将原样写入巡查记录，后续图册发布不会改写它</template>
+      </p>
+      <button class="btn primary" data-testid="atlas-fill-create" type="button" @click="openCreateWithBasis">
+        按此依据登记巡查路径
+      </button>
+    </div>
+    <div
+      v-else-if="moduleKey === 'patrol' && atlasBasisMissing"
+      class="atlas-basis-banner is-missing"
+      data-testid="atlas-basis-missing"
+    >
+      未在本机找到链接携带的图册查看依据（可能清理过浏览器数据）。请回到
+      <a href="/desk.html">现场路线图册</a> 重新查看剖面后再登记。
+    </div>
 
     <div class="stat-row">
       <article v-for="item in stats" :key="item.label" class="stat-card">
@@ -71,6 +107,7 @@
       <thead>
         <tr>
           <th v-for="column in meta.fields" :key="column">{{ column }}</th>
+          <th v-if="moduleKey === 'patrol'">图册依据</th>
           <th>当前状态</th>
           <th>可执行动作</th>
         </tr>
@@ -78,6 +115,19 @@
       <tbody>
         <tr v-for="row in rows" :key="String(row.id)" :data-testid="`row-${row.id}`" :data-status="String(row.status)">
           <td v-for="column in meta.fields" :key="column">{{ row[column] ?? '—' }}</td>
+          <td v-if="moduleKey === 'patrol'" class="atlas-basis-cell">
+            <span
+              v-if="patrolBasisOf(row)"
+              class="atlas-basis-tag"
+              :data-testid="`patrol-atlas-basis-${row.id}`"
+              :data-version="patrolBasisOf(row)!.version"
+              :data-ridge-end="patrolBasisOf(row)!.ridgeEnd"
+              :title="`${patrolBasisOf(row)!.versionLabel}｜${patrolBasisOf(row)!.segments.map((s) => `${s.name} ${s.start}→${s.finish}`).join('；')}｜依据 ${patrolBasisOf(row)!.basisId}`"
+            >
+              {{ patrolBasisOf(row)!.version }} · 山脊 {{ patrolBasisOf(row)!.ridgeEnd }} 米
+            </span>
+            <span v-else class="atlas-basis-none" data-testid="patrol-atlas-basis-none">历史登记</span>
+          </td>
           <td>{{ row.status }}</td>
           <td class="row-actions">
             <button
@@ -93,7 +143,7 @@
           </td>
         </tr>
         <tr v-if="!rows.length">
-          <td :colspan="meta.fields.length + 2" class="empty-state">
+          <td :colspan="meta.fields.length + 2 + (moduleKey === 'patrol' ? 1 : 0)" class="empty-state">
             暂无{{ meta.name }}数据，可先登记{{ meta.entity }}
           </td>
         </tr>
@@ -103,6 +153,15 @@
     <div v-if="showCreate" class="modal-backdrop" data-testid="create-modal">
       <form class="modal" @submit.prevent="submitCreate">
         <h3>登记{{ meta.entity }}</h3>
+        <div
+          v-if="moduleKey === 'patrol' && atlasBasisContext"
+          class="modal-basis-hint"
+          data-testid="modal-atlas-basis"
+        >
+          本次登记依据：<strong>{{ atlasBasisContext.versionLabel }}</strong>
+          （山脊终点 {{ atlasBasisContext.ridgeEnd }} 米，三段同版）。
+          提交后该版本快照将固定写入本条巡查记录。
+        </div>
         <label v-for="field in meta.fields" :key="field" class="create-field">
           <span>{{ field }}</span>
           <input v-model="createValues[field]" :data-testid="`create-${field}`" :required="meta.fields.slice(0, 3).includes(field)" />
@@ -126,6 +185,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 
 import {
   createEntry,
@@ -134,8 +194,10 @@ import {
   moduleMeta,
   runAction as applyAction,
 } from '@/api/local-service'
-import type { EntryRow } from '@/data/types'
+import type { AtlasBasisSnapshot, EntryRow } from '@/data/types'
 import { allRows } from '@/data/local-store'
+import { getBasis, getCurrentBasis, type AtlasViewBasis } from '@/atlas/basis-store'
+import { attachBasisToPatrolEntry, getPatrolAtlasBasis } from '@/atlas/patrol-basis-bridge'
 
 // 跨模块消费者
 import { getWaterRecordsForStation, getAirRecordsForStation, getNoiseRecordsForStation, getPatrolPathsForStation, getAlertSummaryForStation, getDevicesForStation } from '@/domain/station'
@@ -166,6 +228,38 @@ const showCreate = ref(false)
 const creating = ref(false)
 const createValues = ref<Record<string, string>>({})
 const showCrossPanel = ref(false)
+
+// 图册 → 工作台的本次查看依据（仅巡查路径模块、且 URL 带 atlasBasis 时生效）
+const route = useRoute()
+const atlasBasisContext = ref<AtlasViewBasis | null>(null)
+const atlasBasisMissing = ref(false)
+const atlasBasisAttachedId = ref<number | null>(null)
+
+function formatBasisTime(iso: string): string {
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return iso
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
+    date.getDate(),
+  ).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
+}
+
+function patrolBasisOf(row: EntryRow): AtlasBasisSnapshot | null {
+  return getPatrolAtlasBasis(row)
+}
+
+function initAtlasBasisContext(): void {
+  if (props.moduleKey !== 'patrol') return
+  const queryId = typeof route.query.atlasBasis === 'string' ? route.query.atlasBasis : ''
+  const basis = (queryId ? getBasis(queryId) : null) ?? getCurrentBasis()
+  if (queryId && !basis) {
+    atlasBasisMissing.value = true
+    return
+  }
+  if (basis) {
+    atlasBasisContext.value = basis
+    atlasBasisAttachedId.value = basis.registration?.patrolId ?? null
+  }
+}
 
 // 跨模块关联
 const hasCrossModules = computed(() => {
@@ -316,10 +410,28 @@ async function exportRows() {
   }
 }
 
-function openCreate() {
+function openCreate(basis: AtlasViewBasis | null = atlasBasisContext.value) {
   createValues.value = Object.fromEntries(meta.fields.map((field) => [field, '']))
   errorMessage.value = ''
+  if (props.moduleKey === 'patrol' && basis) {
+    const versionTag = basis.version.replace(/^.*-v(\d+)$/, 'V$1').toUpperCase() || basis.version
+    const segmentText = basis.segments
+      .map((segment) => `${segment.name}${segment.start}→${segment.finish}米`)
+      .join('；')
+    createValues.value['起点编号'] = '北岭步道·起点'
+    createValues.value['终点编号'] = '北岭步道·终点'
+    createValues.value['路径长度'] = `北岭步道三段剖面（山脊终点 ${basis.ridgeEnd} 米）`
+    createValues.value['登记编号'] = `PATR-BL-${versionTag}-${basis.ridgeEnd}`
+    createValues.value['负责人'] = ''
+    createValues.value['生效版本'] = basis.versionLabel
+    createValues.value['附注'] = `图册查看依据 ${basis.basisId}：${segmentText}`
+  }
   showCreate.value = true
+}
+
+/** 横幅上的「按此依据登记」按钮：重新打开预填好的登记表单。 */
+function openCreateWithBasis() {
+  openCreate(atlasBasisContext.value)
 }
 
 async function submitCreate() {
@@ -328,6 +440,23 @@ async function submitCreate() {
   try {
     const result = await createEntry(meta.key, createValues.value)
     if (!result.ok) throw new Error(result.message)
+
+    // 图册带入的本次查看依据：把同一版本快照回写进这条巡查记录。
+    if (props.moduleKey === 'patrol' && atlasBasisContext.value && result.id != null) {
+      const basisId = atlasBasisContext.value.basisId
+      const attached = attachBasisToPatrolEntry(result.id, basisId)
+      if (attached) {
+        atlasBasisAttachedId.value = result.id
+        const refreshed = getBasis(basisId)
+        if (refreshed) atlasBasisContext.value = refreshed
+        sideEffectNote.value =
+          `已把图册版本 ${atlasBasisContext.value.version}（山脊终点 ${atlasBasisContext.value.ridgeEnd} 米）` +
+          `作为登记依据写入巡查记录 #${result.id}，台账与图册版本一致。`
+      } else {
+        sideEffectNote.value = `巡查记录 #${result.id} 已登记，但未找到图册依据 ${basisId}，请回图册重新查看。`
+      }
+    }
+
     showCreate.value = false
     await reload()
   } catch (error) {
@@ -450,5 +579,8 @@ watch(showCrossPanel, (val) => {
   if (val) buildCrossPanelData()
 })
 
-onMounted(reload)
+onMounted(async () => {
+  initAtlasBasisContext()
+  await reload()
+})
 </script>

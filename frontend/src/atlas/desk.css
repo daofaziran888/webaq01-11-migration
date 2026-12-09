@@ -1,0 +1,149 @@
+/* 现场路线图册（desk.html）样式：与工作台同系的绿色档案风格，独立于 Vue 应用全局样式。 */
+:root {
+  --atlas-brand: #175849;
+  --atlas-brand-soft: #e6ede7;
+  --atlas-border: #cfdbd5;
+  --atlas-muted: #50665e;
+  --atlas-warn: #8a5a17;
+  --atlas-warn-bg: #fdf3e2;
+  --atlas-ok: #1d6b46;
+  --atlas-ok-bg: #e8f4ec;
+  --atlas-danger: #b42318;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: 'PingFang SC', 'Microsoft YaHei', 'Inter', sans-serif;
+  background: #f2f5f0;
+  color: #192e27;
+  line-height: 1.6;
+}
+.atlas-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 28px;
+  background: #173c32;
+  color: #eaf2ec;
+}
+.atlas-topbar .brand { font-size: 17px; font-weight: 700; letter-spacing: 0.02em; }
+.atlas-topbar a {
+  color: #d5e4db;
+  text-decoration: none;
+  border: 1px solid rgba(213, 228, 219, 0.45);
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-size: 14px;
+}
+.atlas-topbar a:hover { background: #254d40; color: #fff; }
+.atlas-wrap { max-width: 980px; margin: 0 auto; padding: 28px 24px 64px; }
+.atlas-header h1 { font-size: clamp(26px, 4vw, 38px); margin: 0 0 6px; letter-spacing: -0.03em; }
+.atlas-header p { margin: 0; color: var(--atlas-muted); font-size: 15px; }
+.atlas-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 22px 0 18px; }
+.atlas-btn {
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--atlas-brand);
+  padding: 10px 22px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.atlas-btn-primary { background: var(--atlas-brand); color: #fff; }
+.atlas-btn-primary:hover:not(:disabled) { background: #104438; }
+.atlas-btn-primary:disabled { opacity: 0.6; cursor: wait; }
+.atlas-btn-register { background: #fff; color: var(--atlas-brand); }
+.atlas-btn-register.is-disabled {
+  color: #9aa8a1;
+  border-color: var(--atlas-border);
+  background: #f4f7f4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+.atlas-status { font-size: 14px; color: var(--atlas-muted); min-height: 22px; }
+.atlas-status.is-error { color: var(--atlas-danger); }
+.atlas-badge-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 14px; }
+.atlas-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid var(--atlas-border);
+  background: #fff;
+  color: var(--atlas-brand);
+}
+.atlas-badge[data-testid='atlas-version'] { background: var(--atlas-brand-soft); border-color: #b9cfc2; }
+.atlas-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--atlas-brand); }
+.atlas-notice {
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 14px;
+  margin: 0 0 14px;
+  border: 1px solid;
+}
+.atlas-notice[data-testid='recovery-notice'] {
+  background: var(--atlas-warn-bg);
+  border-color: #e6c98f;
+  color: var(--atlas-warn);
+}
+.atlas-notice[data-testid='consistency-notice'] {
+  background: var(--atlas-ok-bg);
+  border-color: #bfe0cd;
+  color: var(--atlas-ok);
+}
+#profile {
+  background: #fff;
+  border: 1px solid var(--atlas-border);
+  border-radius: 14px;
+  padding: 22px 24px;
+  min-height: 168px;
+  box-shadow: 0 8px 24px rgba(23, 60, 50, 0.06);
+}
+.atlas-profile-empty { color: var(--atlas-muted); font-size: 14px; margin: 0; }
+.atlas-profile-caption { margin: 0 0 12px; font-size: 13px; color: var(--atlas-muted); }
+.atlas-profile-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.atlas-segment {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--atlas-border);
+  border-left: 5px solid #708c70;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 17px;
+  font-weight: 600;
+  background: linear-gradient(90deg, #f7faf7, #fff);
+}
+.atlas-segment[data-segment='山脊'] { border-left-color: #ab6e29; }
+.atlas-segment[data-segment='东谷'] { border-left-color: #2f6f8f; }
+.atlas-segment .seg-version { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--atlas-muted); }
+.atlas-basis-panel {
+  margin-top: 18px;
+  background: #fff;
+  border: 1px dashed #9eafa4;
+  border-radius: 12px;
+  padding: 14px 18px;
+  font-size: 13px;
+  color: var(--atlas-muted);
+}
+.atlas-basis-panel strong { color: #192e27; }
+.atlas-basis-panel code {
+  background: #eef2ef;
+  border-radius: 5px;
+  padding: 1px 7px;
+  font-size: 12px;
+}
+.atlas-foot { margin-top: 26px; font-size: 12px; color: var(--atlas-muted); }
+@media (max-width: 640px) {
+  .atlas-wrap { padding: 20px 14px 48px; }
+  .atlas-topbar { padding: 12px 16px; }
+  .atlas-segment { font-size: 15px; flex-wrap: wrap; }
+}

@@ -1,3 +1,80 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>现场路线图册</title></head>
-<body><nav><a href="/">返回工作台</a></nav><main><h1>现场路线图册</h1><p>北岭步道 · 三段观察路线</p><button id="open">查看沿线剖面</button><section id="profile" aria-live="polite"></section></main><script type="module" src="./desk.js"></script></body></html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="atlas-route" content="beiling-ridge-trail" />
+    <title>现场路线图册 · 北岭步道三段观察路线</title>
+  </head>
+  <body>
+    <header class="atlas-topbar">
+      <span class="brand">现场路线图册</span>
+      <nav>
+        <a href="/">返回工作台</a>
+      </nav>
+    </header>
+    <main class="atlas-wrap">
+      <div class="atlas-header">
+        <h1>北岭步道 · 三段观察路线</h1>
+        <p>连续发布的版本化图册：每次查看都绑定一个完整路线版本，三段剖面同版、不混版。</p>
+      </div>
+
+      <div class="atlas-badge-row">
+        <span class="atlas-badge" id="atlas-version" data-testid="atlas-version">
+          <span class="dot"></span>图册版本读取中…
+        </span>
+      </div>
+
+      <div
+        class="atlas-notice"
+        id="recovery-notice"
+        data-testid="recovery-notice"
+        role="status"
+        hidden
+      ></div>
+      <div
+        class="atlas-notice"
+        id="consistency-notice"
+        data-testid="consistency-notice"
+        role="status"
+        hidden
+      ></div>
+
+      <div class="atlas-actions">
+        <button class="atlas-btn atlas-btn-primary" id="open" type="button" data-testid="open-profile">
+          查看沿线剖面
+        </button>
+        <a
+          class="atlas-btn atlas-btn-register is-disabled"
+          id="to-workbench"
+          data-testid="to-workbench"
+          href="/patrol"
+          aria-disabled="true"
+        >
+          带着本次路线去登记巡查路径 →
+        </a>
+        <span class="atlas-status" id="atlas-status" role="status" aria-live="polite">
+          尚未查看剖面；点击按钮后才会请求剖面脚本。
+        </span>
+      </div>
+
+      <section id="profile" aria-live="polite" data-testid="profile">
+        <p class="atlas-profile-empty">剖面尚未加载。点击「查看沿线剖面」，本次查看的版本与三段读数将显示在这里。</p>
+      </section>
+
+      <aside class="atlas-basis-panel" id="basis-panel" data-testid="basis-panel" hidden>
+        <p>
+          <strong>本次登记依据</strong>
+          <code id="basis-id" data-testid="basis-id">—</code>
+        </p>
+        <p id="basis-version" data-testid="basis-version">—</p>
+        <p id="basis-segments" data-testid="basis-segments">—</p>
+      </aside>
+
+      <footer class="atlas-foot">
+        图册资源按版本发布并保留发布清单；旧页遇到已清理的资源时会自动恢复，实际采用版本以页面标识与巡查记录为准。
+      </footer>
+    </main>
+    <script type="module" src="./src/atlas/desk-main.ts"></script>
+  </body>
+</html>

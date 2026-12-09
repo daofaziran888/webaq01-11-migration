@@ -5,11 +5,16 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/sync-atlas-assets.mjs",
     "build": "vue-tsc --noEmit && vite build",
+    "build:app": "vite build",
     "preview": "vite preview",
     "typecheck": "vue-tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "sync:atlas": "node scripts/sync-atlas-assets.mjs",
+    "release:atlas": "node scripts/atlas-release.mjs",
+    "serve:dist": "node scripts/serve-dist.mjs dist 4173"
   },
   "dependencies": {
     "vue": "^3.4.21",
